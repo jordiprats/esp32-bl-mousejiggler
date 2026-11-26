@@ -7,13 +7,12 @@
 
 #include <Arduino.h>
 #include <BleMouse.h>
+#include <BLEDevice.h>
 #include <esp_system.h>
 #include <battery.h>
 #include <timing.h>
 
-#if FAKE_SSID_ENABLED
 #include <WiFi.h>
-#endif
 
 #include <config.h>
 
@@ -48,6 +47,12 @@ static int64_t jitterSigned(int64_t value, int pct) {
 void setup() {
   // Lower CPU frequency
   setCpuFrequencyMhz(CPU_FREQ_MHZ);
+
+#if FAKE_SSID_ENABLED
+#elif
+  // Ensure WiFi radio is off (saves ~0.3–0.5 W on some boards)
+  WiFi.mode(WIFI_OFF);
+#endif
 
   // Battery – start with a fresh random level on each power-up
   battery.init(0, false);
@@ -95,9 +100,12 @@ void loop() {
       lastConnectedTime = now;
     }
 
-    // Wait with jittered exponential backoff, then retry advertising
+    // Wait with jittered exponential backoff
     unsigned long actualDelay = (unsigned long)jitterSigned((int64_t)reconnectDelay, 10);
     delay(actualDelay);
+
+    // Restart advertising so the PC can discover us again
+    BLEDevice::startAdvertising();
 
     // Increase backoff by 3%, cap at 3 minutes
     reconnectDelay = (reconnectDelay * 103UL) / 100UL;

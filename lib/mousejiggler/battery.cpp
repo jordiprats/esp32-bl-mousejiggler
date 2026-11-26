@@ -3,6 +3,7 @@
 
 #ifdef ESP_PLATFORM
 #include <esp_system.h>
+#include <esp_random.h>
 static uint32_t defaultRng() { return esp_random(); }
 #else
 #include <cstdlib>
