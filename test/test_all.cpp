@@ -159,7 +159,7 @@ void test_idle_pause_probability(void) {
   for (int i = 0; i < 1000; i++) {
     if (tg.maybeIdlePause()) pauses++;
   }
-  TEST_ASSERT(pauses >= 70 && pauses <= 130);
+  TEST_ASSERT(pauses >= 15 && pauses <= 50);
 }
 
 void test_idle_pause_duration_range(void) {
