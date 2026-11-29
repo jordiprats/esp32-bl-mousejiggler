@@ -19,10 +19,10 @@ constexpr unsigned long DRAIN_FIRST_DROP_MIN =   600000UL;   // 10 min (100→99
 constexpr unsigned long DRAIN_FIRST_DROP_MAX =  1200000UL;   // 20 min (100→99 %)
 
 // Timing / movement
-constexpr unsigned long MOVE_DELAY_MAX    = 20000UL;   // 0–20 s jitter
-constexpr unsigned long IDLE_PAUSE_MIN    = 10000UL;   // 10 s
-constexpr unsigned long IDLE_PAUSE_MAX    = 100000UL;  // 100 s
-constexpr unsigned int  IDLE_PAUSE_PCT    = 10;        // ~10 % per move
+constexpr unsigned long MOVE_DELAY_MAX    = 10000UL;   // 0–10 s jitter (was 20 s)
+constexpr unsigned long IDLE_PAUSE_MIN    = 3000UL;    // 3 s (was 10 s)
+constexpr unsigned long IDLE_PAUSE_MAX    = 15000UL;   // 15 s (was 100 s)
+constexpr unsigned int  IDLE_PAUSE_PCT    = 3;         // ~3 % per move (was 10 %)
 
 // Reconnect backoff
 constexpr unsigned long INIT_RECONNECT_DELAY_MS = 5000UL;      // 5 s
