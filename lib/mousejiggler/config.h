@@ -32,6 +32,11 @@ constexpr unsigned long MAX_RECONNECT_DELAY_MS   = 180000UL;    // 3 min
 // The device cycles through up to 3 SSIDs so a scanner sees different networks.
 #ifndef FAKE_SSID_ENABLED
 #define FAKE_SSID_ENABLED true
+
+// Serial logging – set to 1 to see debug prints, 0 to silence completely
+#ifndef ENABLE_LOGGING
+#define ENABLE_LOGGING 0
+#endif
 #endif
 #ifndef FAKE_SSID
 #define FAKE_SSID "iPhone"

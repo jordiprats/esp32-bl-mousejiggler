@@ -3,13 +3,15 @@
 A mouse jiggler firmware for ESP32 boards (ESP32-C3, ESP32-S3, ESP32, etc.). It emulates a Bluetooth HID mouse that periodically moves the cursor to prevent the computer from entering sleep / screensaver mode.  
 Includes **battery simulation**, **randomised timing**, **idle pauses**, and a **fake WiFi SSID beacon** for camouflage.
 
+There is also a [USB-C / wired version for RP2040 boards](https://github.com/jprats/rp2040-mousejiggler) with identical timing and movement patterns.
+
 ## How it works
 
 The device advertises as a BLE mouse with a configurable name (default: **ESP32 Mouse**).  
 Optionally you can impersonate a vendor product locally via a `config.local.h` (see [BLE identity](#ble-identity)).
 
 - **Connected:** moves the mouse in a repeating super-cycle of patterns (**box → diagonal → box → other diagonal → box**, 16 moves total, zero net drift). Each movement is spaced **~10 s apart +/-10 s** (0–20 s delay). The alternating diagonals break the statistical regularity of a pure square pattern.  
-  After **each individual move** there's a **~10 % chance to pause for 10–100 s** – the pause can happen at any point in the pattern.
+  After **each individual move** there's a **~3 % chance to pause for 3–15 s** – the pause can happen at any point in the pattern.
 
 - **Battery simulation:** on first boot it picks a random battery level between **60–100 %**, then drops **1 % (or 2 % if the chip is heating up) on a non-linear discharge curve** (floor at **3 %**). The level is reported over BLE so the host OS can read it.
 
@@ -40,7 +42,7 @@ Optionally you can impersonate a vendor product locally via a `config.local.h` (
 
 ```
 ├── lib/mousejiggler/
-│   ├── config.h                Tunable constants (battery, timing, WiFi, CPU)
+│   ├── config.h                Tunable constants (battery, timing, WiFi, CPU, logging)
 │   ├── battery.h/.cpp          Battery simulation (drain, fluctuations, temp)
 │   └── timing.h/.cpp           Movement pattern generation & delays
 ├── src/
@@ -131,12 +133,25 @@ Set `FAKE_SSID_ENABLED false` to disable the WiFi AP entirely.
 
 The AP is open (no password) and runs no web server – it just beacons the SSID for camouflage.
 
+## Serial logging
+
+By default the device prints **nothing** to the serial port — no debug output, no status messages. This prevents USB CDC buffer overflows that could hang the device when no serial monitor is connected.
+
+To enable logging, add this to `config.local.h`:
+
+```cpp
+#define ENABLE_LOGGING 1
+```
+
+When enabled, the device prints startup messages, connection status, and disconnect/reconnect timing. On USB CDC boards (ESP32-C3/S3) it only prints when a USB host is actually connected, so it can't block.
+
 ## Configuration
 
 Key constants are in `lib/mousejiggler/config.h`:
 
 | Constant                   | Default   | Description                         |
 |----------------------------|-----------|-------------------------------------|
+| `ENABLE_LOGGING`           | 0         | Set to 1 to enable serial debug     |
 | `INIT_RECONNECT_DELAY_MS`  | 5 s       | Initial reconnect backoff           |
 | `MAX_RECONNECT_DELAY_MS`   | 180 s     | Cap for reconnect backoff           |
 | `CPU_FREQ_MHZ`             | 80        | CPU frequency (MHz) – keeps PLL active for BT |
@@ -144,13 +159,14 @@ Key constants are in `lib/mousejiggler/config.h`:
 | `FAKE_SSID`                | "iPhone"  | SSID broadcast by the AP            |
 | Battery floor              | 3 %       | Never drain below this              |
 | Movement delay             | 0–20 s    | Jittered delay between moves        |
-| Idle pause                 | 10 %      | Chance to pause 10–100 s after any move |
+| Idle pause                 | 3 %       | Chance to pause 3–15 s after any move |
 
 The drain rate is **dynamic** – see the table above.
 
 ## Dependencies
 
 - [ESP32 BLE Mouse](https://github.com/T-vK/ESP32-BLE-Mouse) library (automatically fetched by PlatformIO)
+- [NimBLE-Arduino](https://github.com/h2zero/NimBLE-Arduino) (BLE stack)
 
 ## License
 
